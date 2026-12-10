@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 
@@ -38,6 +39,14 @@ func NewServer(cfg config.Config, s store.Store, sender twilio.Sender) *Server {
 	srv.mux.HandleFunc("POST /api/posts", srv.handleCreatePost)
 	srv.mux.HandleFunc("POST /api/seed", srv.handleSeed)
 	srv.mux.HandleFunc("POST /webhooks/twilio", srv.handleTwilioWebhook)
+
+	staticDir := strings.TrimSpace(os.Getenv("STATIC_DIR"))
+	if staticDir != "" {
+		if info, err := os.Stat(staticDir); err == nil && info.IsDir() {
+			log.Printf("serving static frontend from %s", staticDir)
+			srv.mux.Handle("/", http.FileServer(http.Dir(staticDir)))
+		}
+	}
 
 	return srv
 }

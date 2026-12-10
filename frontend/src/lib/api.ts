@@ -15,7 +15,15 @@ export function isMockMode(): boolean {
 
 export function getApiBaseUrl(): string {
   const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
-  if (!raw) return DEFAULT_API_URL;
+  if (!raw) {
+    if (
+      typeof window !== "undefined" &&
+      window.location.port !== "3000"
+    ) {
+      return "";
+    }
+    return DEFAULT_API_URL;
+  }
   const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   return normalized.replace(/\/+$/, "");
 }
