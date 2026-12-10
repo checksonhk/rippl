@@ -39,6 +39,12 @@ export function buildWhatsAppJoinUrl(shortCode: string): string {
   return `https://wa.me/${number}?text=${text}`;
 }
 
+export function buildWhatsAppReportUrl(shortCode: string): string {
+  const number = getTwilioWhatsAppNumber();
+  const text = encodeURIComponent(`REPORT ${shortCode.toUpperCase()}`);
+  return `https://wa.me/${number}?text=${text}`;
+}
+
 export async function fetchHealth(): Promise<HealthResponse> {
   if (isMockMode()) {
     return { status: "ok", db: "mock" };

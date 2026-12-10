@@ -5,7 +5,6 @@ import {
   Loader2,
   MessageCircle,
   ShieldCheck,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -89,32 +88,32 @@ export function SparkCircleModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="spark-circle-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-stone-900/20 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-white/10 p-3.5 pb-6 sm:items-center sm:p-6"
       onClick={handleClose}
     >
       <div
-        className="animate-sheet-up relative w-full max-w-md rounded-[32px] border border-white/85 bg-white/90 p-6 shadow-[0_24px_70px_-20px_rgba(28,25,23,0.28)] backdrop-blur-2xl sm:p-7"
+        className="lg-sheet lg-sheen animate-modal-morph w-full max-w-[440px] p-6 sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={handleClose}
           aria-label="Close modal"
-          className="absolute right-5 top-5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-stone-100/90 text-stone-500 transition hover:bg-stone-200/80 hover:text-stone-800"
+          className="lg-surface lg-interactive absolute right-5 top-5 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full text-stone-600"
         >
-          <X className="h-4 w-4" />
+          <X className="relative z-10 h-4 w-4" />
         </button>
 
         {created ? (
-          <div className="text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="h-7 w-7" />
+          <div className="relative z-10 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50/90 text-emerald-600 shadow-inner">
+              <CheckCircle2 className="h-6 w-6" />
             </div>
             <h2
               id="spark-circle-title"
-              className="text-xl font-semibold text-stone-900"
+              className="text-xl font-bold tracking-tight text-stone-900"
             >
-              Your circle is live!
+              Your circle is live
             </h2>
             <p className="mt-1.5 text-sm text-stone-600">
               Floating within 200m for the next 2 hours as{" "}
@@ -124,10 +123,14 @@ export function SparkCircleModal({
               .
             </p>
 
-            <div className="mt-4 rounded-2xl border border-stone-200/80 bg-cream px-4 py-3 text-left text-sm text-stone-800">
-              <span className="mr-1.5" aria-hidden="true">
-                {VIBE_THEMES[created.post.vibe].emoji}
-              </span>
+            <div className="mt-4 rounded-2xl border border-white/85 bg-white/60 px-4 py-3 text-left text-sm text-stone-800 shadow-inner">
+              <span
+                aria-hidden="true"
+                className="mr-2 inline-block h-2 w-2 rounded-full align-middle"
+                style={{
+                  backgroundColor: VIBE_THEMES[created.post.vibe].dotColor,
+                }}
+              />
               {created.post.body}
             </div>
 
@@ -135,7 +138,7 @@ export function SparkCircleModal({
               href={created.whatsapp_join_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_25px_-8px_rgba(37,211,102,0.55)] transition hover:bg-whatsapp-dark active:scale-[0.99]"
+              className="lg-interactive mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-8px_rgba(37,211,102,0.55)] hover:bg-whatsapp-dark"
             >
               <MessageCircle className="h-4 w-4 fill-current" />
               Open in WhatsApp as Host
@@ -150,30 +153,25 @@ export function SparkCircleModal({
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit}>
-            <div className="flex items-center gap-2 pr-8">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <div>
-                <h2
-                  id="spark-circle-title"
-                  className="text-lg font-semibold text-stone-900"
-                >
-                  Spark a Circle
-                </h2>
-                <p className="text-xs text-stone-500">
-                  Live for 2 hours · Visible within 200m
-                </p>
-              </div>
+          <form onSubmit={handleSubmit} className="relative z-10">
+            <div className="pr-10">
+              <h2
+                id="spark-circle-title"
+                className="text-lg font-bold tracking-tight text-stone-900"
+              >
+                Spark a Circle
+              </h2>
+              <p className="text-xs text-stone-500">
+                Live for 2 hours · Visible within 200m
+              </p>
             </div>
 
-            {/* Vibe picker */}
+            {/* Emoji-Free Vibe Picker */}
             <div className="mt-5">
-              <label className="block text-xs font-semibold text-stone-700">
-                Pick a vibe
+              <label className="block text-xs font-semibold text-stone-600">
+                Vibe
               </label>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {VIBE_FILTER_ORDER.map((vibeId) => {
                   const theme = VIBE_THEMES[vibeId];
                   const selected = vibe === vibeId;
@@ -182,30 +180,37 @@ export function SparkCircleModal({
                       key={vibeId}
                       type="button"
                       onClick={() => setVibe(vibeId)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                      className={`lg-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ${
                         selected
-                          ? `${theme.pillBg} ${theme.pillText} ${theme.pillBorder} ring-2 ring-stone-900/10`
-                          : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                          ? "lg-dark text-white"
+                          : "lg-surface text-stone-700"
                       }`}
                     >
-                      <span aria-hidden="true">{theme.emoji}</span>
-                      <span>{theme.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className="relative z-10 h-2 w-2 rounded-full"
+                        style={{
+                          backgroundColor: theme.dotColor,
+                          boxShadow: `0 0 6px ${theme.dotColor}`,
+                        }}
+                      />
+                      <span className="relative z-10">{theme.label}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Message input */}
+            {/* Message Input */}
             <div className="mt-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between text-xs">
                 <label
                   htmlFor="spark-body"
-                  className="block text-xs font-semibold text-stone-700"
+                  className="font-semibold text-stone-600"
                 >
                   What&apos;s happening?
                 </label>
-                <span className="text-[11px] text-stone-400">
+                <span className="font-mono text-stone-400">
                   {body.length}/{MAX_BODY_LENGTH}
                 </span>
               </div>
@@ -215,8 +220,8 @@ export function SparkCircleModal({
                 maxLength={MAX_BODY_LENGTH}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                placeholder="e.g. Coffee run to Stackt in 10m — anyone want a flat white?"
-                className="mt-1.5 w-full resize-none rounded-2xl border border-stone-200/90 bg-cream/90 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:bg-white focus:outline-none"
+                placeholder="e.g. Grabbing iced lattes at Pilot in 10m — anyone want to tag along?"
+                className="mt-1.5 w-full resize-none rounded-2xl border border-white/85 bg-white/55 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 shadow-inner backdrop-blur-md focus:border-stone-400/60 focus:bg-white/80 focus:outline-none"
                 autoFocus
               />
             </div>
@@ -224,7 +229,7 @@ export function SparkCircleModal({
             {error && (
               <p
                 role="alert"
-                className="mt-2.5 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+                className="mt-2.5 rounded-xl bg-rose-50/90 px-3 py-2 text-xs font-medium text-rose-700"
               >
                 {error}
               </p>
@@ -233,18 +238,15 @@ export function SparkCircleModal({
             <button
               type="submit"
               disabled={submitting || !body.trim()}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-stone-900 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-stone-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              className="lg-dark lg-interactive mt-5 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Sparking circle…
+                  <Loader2 className="relative z-10 h-4 w-4 animate-spin" />
+                  <span className="relative z-10">Sparking circle…</span>
                 </>
               ) : (
-                <>
-                  <Sparkles className="h-4 w-4" />
-                  Float this circle
-                </>
+                <span className="relative z-10">Float this circle</span>
               )}
             </button>
 

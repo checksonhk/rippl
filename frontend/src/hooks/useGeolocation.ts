@@ -5,8 +5,8 @@ import { isMockMode } from "@/lib/api";
 import type { Coordinates } from "@/lib/types";
 
 export const KING_WEST_TORONTO: Coordinates = {
-  lat: 43.644,
-  lng: -79.402,
+  lat: 43.648983,
+  lng: -79.393927,
 };
 
 export type GeolocationStatus =

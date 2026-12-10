@@ -11,7 +11,7 @@ import { JoinCircleSheet } from "./JoinCircleSheet";
 import { LobbyQrModal } from "./LobbyQrModal";
 import { SparkCircleModal } from "./SparkCircleModal";
 import { TopBar } from "./TopBar";
-import { VibeFilterBar, type VibeFilter } from "./VibeFilterBar";
+import type { VibeFilter } from "./VibeFilterBar";
 
 const POLL_INTERVAL_MS = 12_000;
 const CLOCK_TICK_MS = 30_000;
@@ -41,6 +41,31 @@ export function RipplApp() {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const mockEnabled = isMockMode();
+
+  // Dynamic pointer-tracking specular sheen across all Liquid Glass surfaces
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const nodes = document.querySelectorAll<HTMLElement>(
+        ".lg-sheen, .lg-dark"
+      );
+      nodes.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        el.style.setProperty(
+          "--mx",
+          `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`
+        );
+        el.style.setProperty(
+          "--my",
+          `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`
+        );
+      });
+    };
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
+    return () => window.removeEventListener("pointermove", handlePointerMove);
+  }, []);
 
   // Check GET /health on mount
   useEffect(() => {
@@ -146,73 +171,69 @@ export function RipplApp() {
   const isOverlayOpen = Boolean(activePost) || sparkOpen || qrOpen;
 
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-x-hidden bg-cream text-stone-900">
-      {/* Subtle warm ambient glow behind the canvas */}
+    <main className="relative h-dvh w-screen overflow-hidden bg-cream text-stone-900">
+      {/* Full-Bleed Canvas + Floating Chrome Layer (blurs smoothly into bokeh when a sheet opens) */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-0 overflow-hidden"
+        className={`relative h-full w-full transition duration-300 ease-out ${
+          isOverlayOpen ? "scale-[1.015] blur-[14px]" : ""
+        }`}
       >
-        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-amber-100/40 blur-3xl" />
-        <div className="absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-emerald-100/35 blur-3xl" />
-        <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-sky-100/35 blur-3xl" />
-      </div>
+        {/* Full-Bleed Responsive WebGL Chromatic Liquid Glass Canvas */}
+        <BubbleCanvas
+          livePosts={filteredLivePosts}
+          pastPosts={filteredPastPosts}
+          selectedFilter={selectedVibe}
+          nowMs={nowMs}
+          isLoadingPosts={isLoadingPosts}
+          onSelectLivePost={(post) => setActivePost(post)}
+          onSparkClick={() => setSparkOpen(true)}
+        />
 
-      {/* Top Bar */}
-      <TopBar
-        liveCount={livePosts.length}
-        isDevLocation={isDevLocation}
-        isMock={mockEnabled}
-        onOpenLobbyQr={() => setQrOpen(true)}
-      />
+        {/* Responsive Floating Liquid Glass Header + Filter Bar */}
+        <TopBar
+          liveCount={filteredLivePosts.length}
+          selectedVibe={selectedVibe}
+          isDevLocation={isDevLocation}
+          isMock={mockEnabled}
+          onSelectVibe={setSelectedVibe}
+          onOpenLobbyQr={() => setQrOpen(true)}
+          onToggleKingWest={
+            isDevLocation ? requestLocation : useTorontoDevLocation
+          }
+        />
 
-      {/* Horizontal Vibe Filter Pills */}
-      <VibeFilterBar
-        selected={selectedVibe}
-        livePosts={livePosts}
-        onSelect={setSelectedVibe}
-      />
-
-      {/* Non-blocking API error banner */}
-      {fetchError && (
-        <div className="relative z-20 mx-auto mt-1 w-full max-w-md px-4">
-          <div className="rounded-2xl border border-rose-200/80 bg-rose-50/90 px-3.5 py-2 text-center text-xs font-medium text-rose-700 backdrop-blur-md">
-            {fetchError}
+        {/* Non-blocking API error pill */}
+        {fetchError && (
+          <div className="pointer-events-none fixed inset-x-0 top-24 z-30 flex justify-center px-4 lg:top-20">
+            <div className="rounded-full border border-rose-200/80 bg-rose-50/85 px-4 py-1.5 text-center text-xs font-medium text-rose-700 shadow-sm backdrop-blur-xl">
+              {fetchError}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Floating Social Circle Bubbles Canvas */}
-      <BubbleCanvas
-        livePosts={filteredLivePosts}
-        pastPosts={filteredPastPosts}
-        selectedFilter={selectedVibe}
-        nowMs={nowMs}
-        isLoadingPosts={isLoadingPosts}
-        isBlurred={isOverlayOpen}
-        onSelectLivePost={(post) => setActivePost(post)}
-        onSparkClick={() => setSparkOpen(true)}
-      />
-
-      {/* Floating "+ Spark a Circle" Pill CTA */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center px-4 print:hidden">
-        <button
-          type="button"
-          onClick={() => setSparkOpen(true)}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-stone-900 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(28,25,23,0.45)] transition hover:bg-stone-800 hover:shadow-[0_18px_38px_-10px_rgba(28,25,23,0.55)] active:scale-95"
-        >
-          <Plus className="h-4 w-4 stroke-[2.5]" />
-          Spark a Circle
-        </button>
+        {/* Bottom Floating Dark Liquid Glass "+ Spark a Circle" Capsule */}
+        {filteredLivePosts.length > 0 && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-6 z-30 flex justify-center px-4 sm:bottom-8 print:hidden">
+            <button
+              type="button"
+              onClick={() => setSparkOpen(true)}
+              className="lg-dark lg-interactive pointer-events-auto inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white"
+            >
+              <Plus className="relative z-10 h-4 w-4 stroke-[2.2]" />
+              <span className="relative z-10">Spark a Circle</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Tap-to-Join Frosted-Glass Bottom Sheet */}
+      {/* Tap-to-Join Liquid Glass Squircle Sheet */}
       <JoinCircleSheet
         post={activePost}
         nowMs={nowMs}
         onClose={() => setActivePost(null)}
       />
 
-      {/* "+ Spark a Circle" Modal */}
+      {/* "+ Spark a Circle" Liquid Glass Squircle Sheet */}
       <SparkCircleModal
         open={sparkOpen}
         coords={coords}
@@ -220,7 +241,7 @@ export function RipplApp() {
         onCreated={handlePostCreated}
       />
 
-      {/* "Lobby QR" Printable Mini-Poster Modal */}
+      {/* "Lobby QR" Liquid Glass Printable Mini-Poster Sheet */}
       <LobbyQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
     </main>
   );

@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --spring-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   html,
   body {
@@ -10,6 +15,131 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* ============================================================================
+   Apple iOS Liquid Glass Material System
+   ============================================================================ */
+
+.lg-surface {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.36) 52%,
+    rgba(255, 255, 255, 0.54) 100%
+  );
+  backdrop-filter: blur(22px) saturate(195%) brightness(1.05);
+  -webkit-backdrop-filter: blur(22px) saturate(195%) brightness(1.05);
+  border: 0.75px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 12px 32px -10px rgba(28, 25, 23, 0.1),
+    0 2px 8px -2px rgba(28, 25, 23, 0.05),
+    inset 1px 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset -1px -1.5px 2px rgba(255, 255, 255, 0.42),
+    inset 0 0 12px rgba(255, 255, 255, 0.28);
+  transition:
+    transform 0.38s var(--spring-elastic),
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+}
+
+.lg-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    130px circle at var(--mx, 22%) var(--my, 18%),
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.14) 44%,
+    transparent 72%
+  );
+}
+
+.lg-interactive:hover {
+  transform: translateY(-1px) scale(1.015);
+  box-shadow:
+    0 16px 36px -10px rgba(28, 25, 23, 0.14),
+    0 4px 10px -2px rgba(28, 25, 23, 0.06),
+    inset 1px 1.5px 1.5px rgba(255, 255, 255, 1);
+}
+
+.lg-interactive:active {
+  transform: scale(0.96);
+}
+
+.lg-dark {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(44, 44, 48, 0.82) 0%,
+    rgba(22, 22, 25, 0.88) 60%,
+    rgba(36, 36, 40, 0.84) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 0.75px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 18px 36px -10px rgba(20, 18, 16, 0.34),
+    0 4px 12px -2px rgba(20, 18, 16, 0.14),
+    inset 1px 1.5px 1px rgba(255, 255, 255, 0.44);
+  transition:
+    transform 0.38s var(--spring-elastic),
+    box-shadow 0.3s ease;
+}
+
+.lg-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    110px circle at var(--mx, 25%) var(--my, 15%),
+    rgba(255, 255, 255, 0.26) 0%,
+    transparent 68%
+  );
+}
+
+.lg-sheet {
+  position: relative;
+  border-radius: 34px;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.74) 55%,
+    rgba(255, 255, 255, 0.84) 100%
+  );
+  backdrop-filter: blur(34px) saturate(210%) brightness(1.04);
+  -webkit-backdrop-filter: blur(34px) saturate(210%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 32px 80px -16px rgba(28, 25, 23, 0.22),
+    0 6px 20px -6px rgba(28, 25, 23, 0.08),
+    inset 1.5px 2px 1px rgba(255, 255, 255, 1),
+    inset -1.5px -2px 4px rgba(255, 255, 255, 0.45);
+}
+
+@keyframes modalMorphIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-morph {
+  animation: modalMorphIn 0.34s var(--spring-elastic) forwards;
+}
+
+.filter-fade-mask {
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 85%, transparent 100%);
 }
 
 .no-scrollbar::-webkit-scrollbar {

@@ -1,10 +1,14 @@
 "use client";
 
-import { Clock, MessageCircle, ShieldCheck, User, X } from "lucide-react";
+import { MessageCircle, ShieldCheck, X } from "lucide-react";
 import { useEffect } from "react";
-import { buildWhatsAppJoinUrl } from "@/lib/api";
+import { buildWhatsAppJoinUrl, buildWhatsAppReportUrl } from "@/lib/api";
 import type { Post } from "@/lib/types";
-import { formatTimeRemaining, getVibeTheme } from "@/lib/vibes";
+import {
+  AURA_DOT_PALETTE,
+  formatTimeRemaining,
+  getVibeTheme,
+} from "@/lib/vibes";
 
 interface JoinCircleSheetProps {
   post: Post | null;
@@ -30,110 +34,117 @@ export function JoinCircleSheet({
 
   const theme = getVibeTheme(post.vibe);
   const joinUrl = buildWhatsAppJoinUrl(post.short_code);
-  const visibleSilhouettes = Math.min(Math.max(post.member_count, 1), 6);
-  const overflowCount = Math.max(0, post.member_count - visibleSilhouettes);
+  const reportUrl = buildWhatsAppReportUrl(post.short_code);
+  const visibleDots = Math.min(Math.max(post.member_count, 1), 5);
+  const overflowCount = Math.max(0, post.member_count - visibleDots);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="join-circle-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-stone-900/20 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-white/10 p-3.5 pb-6 sm:items-center sm:p-6"
       onClick={onClose}
     >
       <div
-        className="animate-sheet-up relative w-full max-w-md rounded-[32px] border border-white/85 bg-white/85 p-6 shadow-[0_24px_70px_-20px_rgba(28,25,23,0.28)] backdrop-blur-2xl sm:p-7"
+        className="lg-sheet lg-sheen animate-modal-morph w-full max-w-[430px] p-6 sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drag handle (mobile visual cue) */}
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-stone-300/80 sm:hidden" />
-
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close circle details"
-          className="absolute right-5 top-5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-stone-100/90 text-stone-500 transition hover:bg-stone-200/80 hover:text-stone-800"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
-        {/* Top pills: Vibe + #CODE */}
-        <div className="flex flex-wrap items-center gap-2 pr-8">
+        {/* Top Row: Emoji-Free Vibe Pill + #CODE + Close */}
+        <div className="relative z-10 flex items-center justify-between gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${theme.pillBg} ${theme.pillText} ${theme.pillBorder}`}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+            style={{ backgroundColor: theme.pillBg, color: theme.pillText }}
           >
-            <span aria-hidden="true">{theme.emoji}</span>
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: theme.timeColor }}
+            />
             {theme.label}
           </span>
-          <span className="inline-flex items-center rounded-full border border-stone-200/90 bg-stone-100/80 px-2.5 py-1 font-mono text-xs font-semibold tracking-wider text-stone-700">
-            #{post.short_code}
-          </span>
+
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-xs font-medium tracking-wider text-stone-400">
+              #{post.short_code}
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close circle details"
+              className="lg-surface lg-interactive inline-flex h-8 w-8 items-center justify-center rounded-full text-stone-600"
+            >
+              <X className="relative z-10 h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Full Message */}
+        {/* Full Event Copy */}
         <h2
           id="join-circle-title"
-          className="mt-4 text-xl font-semibold leading-snug tracking-tight text-stone-900"
+          className="relative z-10 mt-4 text-xl font-bold leading-snug tracking-tight text-stone-900"
         >
           {post.body}
         </h2>
 
-        {/* Live expiry + Anonymous neighbour silhouettes */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/70 bg-cream/85 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex -space-x-2" aria-hidden="true">
-              {Array.from({ length: visibleSilhouettes }).map((_, index) => (
-                <span
-                  key={index}
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-white shadow-sm ${
-                    index === 0
-                      ? "bg-stone-800 text-white"
-                      : "bg-stone-200 text-stone-600"
-                  }`}
-                >
-                  <User className="h-3.5 w-3.5" />
-                </span>
-              ))}
-              {overflowCount > 0 && (
-                <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-stone-100 text-[10px] font-semibold text-stone-600">
-                  +{overflowCount}
-                </span>
-              )}
-            </div>
-            <div className="text-xs">
-              <p className="font-semibold text-stone-800">
-                {post.member_count}{" "}
-                {post.member_count === 1 ? "neighbour" : "neighbours"} in circle
-              </p>
-              <p className="text-[11px] text-stone-500">
-                Anonymous aliases only
-              </p>
-            </div>
-          </div>
-
-          <div className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 shadow-sm">
-            <Clock className="h-3.5 w-3.5 text-amber-600" />
-            <span>{formatTimeRemaining(post.expires_at, nowMs)} left</span>
-          </div>
+        {/* Live Status & Expiry */}
+        <div className="relative z-10 mt-2.5 flex items-center gap-1.5 text-xs text-stone-500">
+          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-400/20" />
+          <span className="font-medium text-emerald-700">Live</span>
+          <span>· Expires in {formatTimeRemaining(post.expires_at, nowMs)}</span>
         </div>
 
-        {/* WhatsApp CTA */}
+        {/* Soft Organic Aura Dots (Anonymous Neighbour Presence) */}
+        <div className="relative z-10 mt-4 flex items-center gap-3">
+          <div className="flex -space-x-2" aria-hidden="true">
+            {Array.from({ length: visibleDots }).map((_, index) => (
+              <span
+                key={index}
+                className="inline-block h-7 w-7 rounded-full border-[1.5px] border-white/95 shadow-sm"
+                style={{
+                  background:
+                    AURA_DOT_PALETTE[index % AURA_DOT_PALETTE.length],
+                }}
+              />
+            ))}
+            {overflowCount > 0 && (
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-white/95 bg-white/80 text-[10px] font-semibold text-stone-600 shadow-sm">
+                +{overflowCount}
+              </span>
+            )}
+          </div>
+          <span className="text-sm font-medium text-stone-700">
+            {post.member_count}{" "}
+            {post.member_count === 1 ? "neighbour" : "neighbours"} in circle
+          </span>
+        </div>
+
+        {/* WhatsApp Join CTA */}
         <a
           href={joinUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_25px_-8px_rgba(37,211,102,0.55)] transition hover:bg-whatsapp-dark active:scale-[0.99]"
+          className="lg-interactive relative z-10 mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-8px_rgba(37,211,102,0.55)] hover:bg-whatsapp-dark"
         >
-          <MessageCircle className="h-[18px] w-[18px] fill-current" />
+          <MessageCircle className="h-4 w-4 fill-current" />
           Join Circle on WhatsApp
         </a>
 
-        {/* Privacy shield note */}
-        <div className="mt-3.5 flex items-center justify-center gap-1.5 text-center text-[11px] font-medium text-stone-500">
+        {/* Privacy Shield Note */}
+        <div className="relative z-10 mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] font-medium text-stone-500">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
           <span>100% anonymous bot relay · Your number is never shared</span>
         </div>
+
+        {/* Subtle Report Link */}
+        <a
+          href={reportUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative z-10 mt-3 block w-full text-center text-xs font-medium text-stone-400 transition hover:text-stone-700"
+        >
+          Report bubble
+        </a>
       </div>
     </div>
   );
