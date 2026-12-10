@@ -19,4 +19,25 @@ services:
       - key: TWILIO_WHATSAPP_FROM
         value: "whatsapp:+14155238886"
       - key: WEB_BASE_URL
-        sync: false
+        value: "https://rippl-web.onrender.com"
+
+  - type: web
+    name: rippl-web
+    runtime: node
+    plan: free
+    region: ohio
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: rippl-api
+          property: host
+      - key: NEXT_PUBLIC_TWILIO_WA_NUMBER
+        value: "14155238886"
+      - key: NEXT_PUBLIC_USE_MOCK
+        value: "false"

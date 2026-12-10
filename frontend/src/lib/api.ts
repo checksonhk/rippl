@@ -16,7 +16,8 @@ export function isMockMode(): boolean {
 export function getApiBaseUrl(): string {
   const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!raw) return DEFAULT_API_URL;
-  return raw.replace(/\/+$/, "");
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return normalized.replace(/\/+$/, "");
 }
 
 export function getTwilioWhatsAppNumber(): string {
