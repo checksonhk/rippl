@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { fetchHealth, fetchNearbyPosts, isMockMode } from "@/lib/api";
+import { detectTorontoNeighbourhood } from "@/lib/toronto";
 import type { Post } from "@/lib/types";
 import { BubbleCanvas } from "./BubbleCanvas";
 import { GpsGate } from "./GpsGate";
@@ -169,6 +170,7 @@ export function RipplApp() {
   }
 
   const isOverlayOpen = Boolean(activePost) || sparkOpen || qrOpen;
+  const neighbourhood = detectTorontoNeighbourhood(coords.lat, coords.lng);
 
   return (
     <main className="relative h-dvh w-screen overflow-hidden bg-cream text-stone-900">
@@ -191,6 +193,7 @@ export function RipplApp() {
 
         {/* Responsive Floating Liquid Glass Header + Filter Bar */}
         <TopBar
+          neighbourhood={neighbourhood}
           liveCount={filteredLivePosts.length}
           selectedVibe={selectedVibe}
           isDevLocation={isDevLocation}
@@ -242,7 +245,11 @@ export function RipplApp() {
       />
 
       {/* "Lobby QR" Liquid Glass Printable Mini-Poster Sheet */}
-      <LobbyQrModal open={qrOpen} onClose={() => setQrOpen(false)} />
+      <LobbyQrModal
+        open={qrOpen}
+        neighbourhood={neighbourhood}
+        onClose={() => setQrOpen(false)}
+      />
     </main>
   );
 }

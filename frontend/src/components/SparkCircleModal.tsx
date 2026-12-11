@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPost } from "@/lib/api";
+import { TORONTO_SPARK_PROMPTS } from "@/lib/toronto";
 import type { Coordinates, CreatePostResponse, Post, Vibe } from "@/lib/types";
 import { VIBE_FILTER_ORDER, VIBE_THEMES } from "@/lib/vibes";
 
@@ -220,7 +221,7 @@ export function SparkCircleModal({
                 maxLength={MAX_BODY_LENGTH}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                placeholder="e.g. Grabbing iced lattes at Pilot in 10m — anyone want to tag along?"
+                placeholder={TORONTO_SPARK_PROMPTS[vibe]}
                 className="mt-1.5 w-full resize-none rounded-2xl border border-white/85 bg-white/55 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 shadow-inner backdrop-blur-md focus:border-stone-400/60 focus:bg-white/80 focus:outline-none"
                 autoFocus
               />
