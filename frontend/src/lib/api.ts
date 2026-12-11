@@ -7,7 +7,7 @@ import type {
 } from "./types";
 
 const DEFAULT_API_URL = "http://localhost:8080";
-const DEFAULT_WA_NUMBER = "14155238886";
+const DEFAULT_WA_NUMBER = "17372508034";
 
 export function isMockMode(): boolean {
   return process.env.NEXT_PUBLIC_USE_MOCK === "true";

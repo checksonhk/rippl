@@ -27,7 +27,7 @@ func Load() Config {
 
 	waFrom := strings.TrimSpace(os.Getenv("TWILIO_WHATSAPP_FROM"))
 	if waFrom == "" {
-		waFrom = "whatsapp:+14155238886"
+		waFrom = "whatsapp:+17372508034"
 	}
 
 	webBaseURL := strings.TrimRight(strings.TrimSpace(os.Getenv("WEB_BASE_URL")), "/")
@@ -54,7 +54,7 @@ func (c Config) WhatsAppDigits() string {
 		}
 	}
 	if b.Len() == 0 {
-		return "14155238886"
+		return "17372508034"
 	}
 	return b.String()
 }
