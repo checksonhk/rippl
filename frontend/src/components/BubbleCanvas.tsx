@@ -27,6 +27,7 @@ interface PhysicsBody {
   vx: number;
   vy: number;
   r: number;
+  targetR: number;
   sizeFactor: number;
   depth: number;
   scaleX: number;
@@ -228,21 +229,35 @@ const SEED_ANCHORS = [
   { rx: 0.18, ry: 0.24, vx: 0.85, vy: 0.75, depth: 0.68 },
 ] as const;
 
+const CIRCLE_LIFESPAN_MIN = 120;
+
 function computeResponsiveRadius(
   width: number,
   height: number,
   sizeFactor: number
 ): number {
   const minDim = Math.min(width, height);
-  const base = Math.max(58, Math.min(104, minDim * 0.138));
-  return Math.round(base * sizeFactor);
+  const base = Math.max(60, Math.min(100, minDim * 0.132));
+  return Math.max(54, Math.min(136, Math.round(base * sizeFactor)));
 }
 
-function sizeFactorForPost(post: Post, idx: number): number {
-  if (post.member_count >= 4) return 1.08;
-  if (idx === 0) return 1.1;
-  if (post.member_count >= 2) return 0.97;
-  return 0.88;
+/**
+ * Computes bubble scale from people count (primary) + expiry urgency (secondary).
+ * More people => noticeably bigger; less time remaining => swells for urgency.
+ */
+function sizeFactorForPost(post: Post, nowMs: number): number {
+  const members = Math.max(1, post.member_count);
+  const peopleScore = Math.min(1, Math.log2(members) / Math.log2(8));
+
+  const remainingMs = Math.max(0, new Date(post.expires_at).getTime() - nowMs);
+  const remainingMin = remainingMs / 60000;
+  const urgencyRaw = Math.max(
+    0,
+    Math.min(1, 1 - remainingMin / CIRCLE_LIFESPAN_MIN)
+  );
+  const urgencyScore = Math.pow(urgencyRaw, 1.35);
+
+  return 0.78 + peopleScore * 0.38 + urgencyScore * 0.2;
 }
 
 export function BubbleCanvas({
@@ -283,25 +298,28 @@ export function BubbleCanvas({
     }
 
     visiblePosts.forEach((post, idx) => {
-      const sizeFactor = sizeFactorForPost(post, idx);
-      const r = computeResponsiveRadius(w, h, sizeFactor);
+      const sizeFactor = sizeFactorForPost(post, nowMs);
+      const targetR = computeResponsiveRadius(w, h, sizeFactor);
+      const depth = Math.max(0.55, Math.min(1.05, (sizeFactor - 0.5) / 0.85));
       const found = existing.get(post.id);
       if (found) {
         found.sizeFactor = sizeFactor;
-        found.r = r;
-        found.x = Math.max(r, Math.min(w - r, found.x));
-        found.y = Math.max(r, Math.min(h - r, found.y));
+        found.targetR = targetR;
+        found.depth = depth;
+        found.x = Math.max(targetR, Math.min(w - targetR, found.x));
+        found.y = Math.max(targetR, Math.min(h - targetR, found.y));
       } else {
         const seed = SEED_ANCHORS[idx % SEED_ANCHORS.length];
         existing.set(post.id, {
           id: post.id,
-          x: Math.max(r, Math.min(w - r, w * seed.rx)),
-          y: Math.max(r, Math.min(h - r, h * seed.ry)),
+          x: Math.max(targetR, Math.min(w - targetR, w * seed.rx)),
+          y: Math.max(targetR, Math.min(h - targetR, h * seed.ry)),
           vx: seed.vx,
           vy: seed.vy,
-          r,
+          r: targetR,
+          targetR,
           sizeFactor,
-          depth: seed.depth,
+          depth,
           scaleX: 0.78,
           scaleY: 0.78,
           dragging: false,
@@ -313,7 +331,7 @@ export function BubbleCanvas({
         });
       }
     });
-  }, [visiblePosts]);
+  }, [visiblePosts, nowMs]);
 
   // Main WebGL + 60fps Kinetic Mood physics loop
   useEffect(() => {
@@ -394,7 +412,9 @@ export function BubbleCanvas({
         gl.viewport(0, 0, canvas.width, canvas.height);
       }
       bodiesRef.current.forEach((b) => {
-        b.r = computeResponsiveRadius(w, h, b.sizeFactor);
+        const nextR = computeResponsiveRadius(w, h, b.sizeFactor);
+        b.targetR = nextR;
+        b.r = nextR;
         b.x = Math.max(b.r, Math.min(w - b.r, b.x));
         b.y = Math.max(b.r, Math.min(h - b.r, b.y));
       });
@@ -433,6 +453,8 @@ export function BubbleCanvas({
       // 1. Integrate Kinetic Mood motion + full-viewport wall bounces
       for (const { post, body: b } of activeBodies) {
         const theme = getVibeTheme(post.vibe);
+        // Smoothly interpolate radius as people join or urgency grows
+        b.r += (b.targetR - b.r) * 0.08;
         if (!b.dragging) {
           const minSpd = 0.55 * theme.speedMult;
           const maxSpd = 1.75 * theme.speedMult;
