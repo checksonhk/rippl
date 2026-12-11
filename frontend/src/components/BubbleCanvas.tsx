@@ -220,12 +220,12 @@ const GHOST_LABEL_COORDS = [
 ] as const;
 
 const SEED_ANCHORS = [
-  { rx: 0.62, ry: 0.34, vx: -0.45, vy: 0.32, depth: 1.0 },
-  { rx: 0.28, ry: 0.44, vx: 0.54, vy: -0.38, depth: 0.74 },
-  { rx: 0.72, ry: 0.62, vx: -0.6, vy: -0.44, depth: 0.94 },
-  { rx: 0.34, ry: 0.72, vx: 0.38, vy: -0.28, depth: 0.58 },
-  { rx: 0.5, ry: 0.5, vx: 0.46, vy: 0.38, depth: 0.84 },
-  { rx: 0.24, ry: 0.28, vx: 0.4, vy: 0.35, depth: 0.68 },
+  { rx: 0.62, ry: 0.34, vx: -0.95, vy: 0.72, depth: 1.0 },
+  { rx: 0.24, ry: 0.44, vx: 1.05, vy: -0.78, depth: 0.74 },
+  { rx: 0.76, ry: 0.68, vx: -1.15, vy: -0.84, depth: 0.94 },
+  { rx: 0.32, ry: 0.78, vx: 0.88, vy: -0.68, depth: 0.58 },
+  { rx: 0.5, ry: 0.22, vx: 0.92, vy: 0.82, depth: 0.84 },
+  { rx: 0.18, ry: 0.24, vx: 0.85, vy: 0.75, depth: 0.68 },
 ] as const;
 
 function computeResponsiveRadius(
@@ -289,14 +289,14 @@ export function BubbleCanvas({
       if (found) {
         found.sizeFactor = sizeFactor;
         found.r = r;
-        found.x = Math.max(r + 16, Math.min(w - r - 16, found.x));
-        found.y = Math.max(r + 88, Math.min(h - r - 88, found.y));
+        found.x = Math.max(r, Math.min(w - r, found.x));
+        found.y = Math.max(r, Math.min(h - r, found.y));
       } else {
         const seed = SEED_ANCHORS[idx % SEED_ANCHORS.length];
         existing.set(post.id, {
           id: post.id,
-          x: w * seed.rx,
-          y: Math.max(r + 92, Math.min(h - r - 92, h * seed.ry)),
+          x: Math.max(r, Math.min(w - r, w * seed.rx)),
+          y: Math.max(r, Math.min(h - r, h * seed.ry)),
           vx: seed.vx,
           vy: seed.vy,
           r,
@@ -395,8 +395,8 @@ export function BubbleCanvas({
       }
       bodiesRef.current.forEach((b) => {
         b.r = computeResponsiveRadius(w, h, b.sizeFactor);
-        b.x = Math.max(b.r + 16, Math.min(w - b.r - 16, b.x));
-        b.y = Math.max(b.r + 88, Math.min(h - b.r - 88, b.y));
+        b.x = Math.max(b.r, Math.min(w - b.r, b.x));
+        b.y = Math.max(b.r, Math.min(h - b.r, b.y));
       });
     };
 
@@ -418,9 +418,9 @@ export function BubbleCanvas({
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       const isDesktop = w >= 1024;
-      const padX = isDesktop ? 36 : 14;
-      const topBound = isDesktop ? 88 : 114;
-      const bottomBound = h - (isDesktop ? 96 : 84);
+      const padX = 2;
+      const topBound = 2;
+      const bottomBound = h - 2;
 
       const posts = postsRef.current;
       const activeBodies: { post: Post; body: PhysicsBody }[] = [];
@@ -430,12 +430,12 @@ export function BubbleCanvas({
         if (body) activeBodies.push({ post, body });
       }
 
-      // 1. Integrate Kinetic Mood motion + wall bounces
+      // 1. Integrate Kinetic Mood motion + full-viewport wall bounces
       for (const { post, body: b } of activeBodies) {
         const theme = getVibeTheme(post.vibe);
         if (!b.dragging) {
-          const minSpd = 0.28 * theme.speedMult;
-          const maxSpd = 1.2 * theme.speedMult;
+          const minSpd = 0.55 * theme.speedMult;
+          const maxSpd = 1.75 * theme.speedMult;
           b.x += b.vx;
           b.y += b.vy;
           const spd = Math.hypot(b.vx, b.vy);
@@ -450,24 +450,24 @@ export function BubbleCanvas({
           if (b.x - b.r < padX) {
             b.x = padX + b.r;
             b.vx = Math.abs(b.vx) * theme.restitution;
-            b.scaleX = 0.94;
-            b.scaleY = 1.05;
+            b.scaleX = 0.93;
+            b.scaleY = 1.06;
           } else if (b.x + b.r > w - padX) {
             b.x = w - padX - b.r;
             b.vx = -Math.abs(b.vx) * theme.restitution;
-            b.scaleX = 0.94;
-            b.scaleY = 1.05;
+            b.scaleX = 0.93;
+            b.scaleY = 1.06;
           }
           if (b.y - b.r < topBound) {
             b.y = topBound + b.r;
             b.vy = Math.abs(b.vy) * theme.restitution;
-            b.scaleX = 1.05;
-            b.scaleY = 0.94;
+            b.scaleX = 1.06;
+            b.scaleY = 0.93;
           } else if (b.y + b.r > bottomBound) {
             b.y = bottomBound - b.r;
             b.vy = -Math.abs(b.vy) * theme.restitution;
-            b.scaleX = 1.05;
-            b.scaleY = 0.94;
+            b.scaleX = 1.06;
+            b.scaleY = 0.93;
           }
         }
         b.scaleX += (1 - b.scaleX) * 0.12;
@@ -672,8 +672,8 @@ export function BubbleCanvas({
                 const w = containerRef.current?.clientWidth || window.innerWidth;
                 const h =
                   containerRef.current?.clientHeight || window.innerHeight;
-                body.x = Math.max(body.r + 12, Math.min(w - body.r - 12, nx));
-                body.y = Math.max(body.r + 24, Math.min(h - body.r - 24, ny));
+                body.x = Math.max(body.r, Math.min(w - body.r, nx));
+                body.y = Math.max(body.r, Math.min(h - body.r, ny));
                 body.lastX = nx;
                 body.lastY = ny;
               }}
